@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matematika Platformasy</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: #0b1120;
+      color: #f1f5f9;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .app-container {
+      width: 100%;
+      max-width: 500px;
+      background: #1e293b;
+      height: 100vh;
+      max-height: 850px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.5);
+    }
+    @media (min-width: 520px) {
+      .app-container {
+        height: 92vh;
+        border-radius: 20px;
+      }
+    }
+    .header {
+      background: #0f172a;
+      padding: 14px 18px;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      gap: 10px;
+    }
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .header h2 { margin: 0; font-size: 17px; color: #38bdf8; }
+    .creator-credit {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      background: #065f46;
+      color: #6ee7b7;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 99px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .badge.online {
+      background: #1d4ed8;
+      color: #bfdbfe;
+    }
+    .google-btn {
+      background: #ffffff;
+      color: #0f172a;
+      border: none;
+      border-radius: 99px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+    .google-btn:hover {
+      background: #f1f5f9;
+    }
+
+    /* Sections */
+    .tab-content {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .tab-content.active {
+      display: flex;
+    }
+
+    /* 1. AI Chat Section */
+    .messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      padding: 12px 14px;
+      border-radius: 14px;
+      max-width: 85%;
+      line-height: 1.45;
+      font-size: 15px;
+      white-space: pre-line;
+    }
+    .ai { background: #334155; align-self: flex-start; border-bottom-left-radius: 2px; }
+    .user { background: #0284c7; color: #fff; align-self: flex-end; border-bottom-right-radius: 2px; }
+    .suggestions {
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px;
+      overflow-x: auto;
+      background: #162032;
+      flex-shrink: 0;
+    }
+    .chip {
+      background: #334155;
+      color: #cbd5e1;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .input-area {
+      display: flex;
+      padding: 10px 12px;
+      background: #0f172a;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .input-area input {
+      flex: 1;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+    button.send {
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      padding: 0 18px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* 2. Calculator Section */
+    .calc-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+    .calc-display {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: right;
+      margin-bottom: 14px;
+    }
+    .calc-history {
+      color: #94a3b8;
+      font-size: 14px;
+      min-height: 20px;
+      margin-bottom: 6px;
+      word-break: break-all;
+    }
+    .calc-current {
+      color: #f8fafc;
+      font-size: 32px;
+      font-weight: bold;
+      word-break: break-all;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      flex: 1;
+    }
+    .calc-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 14px 0;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .calc-btn:active { transform: scale(0.95); }
+    .calc-btn.op { background: #1e3a5f; color: #38bdf8; }
+    .calc-btn.sci { background: #162032; color: #94a3b8; font-size: 16px; }
+    .calc-btn.clear { background: #7f1d1d; color: #fca5a5; }
+    .calc-btn.eq { background: #38bdf8; color: #0f172a; }
+
+    /* 3. Formulas Section */
+    .formulas-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 14px;
+    }
+    .search-box {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #fff;
+      font-size: 15px;
+      margin-bottom: 10px;
+      outline: none;
+      flex-shrink: 0;
+    }
+    .cat-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      flex-shrink: 0;
+    }
+    .cat-btn {
+      background: #0f172a;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat-btn.active {
+      background: #38bdf8;
+      color: #0f172a;
+      border-color: #38bdf8;
+      font-weight: bold;
+    }
+    .formula-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+    }
+    .formula-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .formula-title {
+      font-size: 14px;
+      color: #38bdf8;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+    .formula-math {
+      font-family: "Courier New", monospace;
+      background: #1e293b;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 15px;
+      color: #e2e8f0;
+      font-weight: bold;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+    .formula-desc {
+      font-size: 12px;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+
+    /* Modal for Google Settings */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+    }
+    .modal-box h3 {
+      margin: 0 0 8px 0;
+      font-size: 17px;
+      color: #38bdf8;
+    }
+    .modal-box p {
+      margin: 0 0 12px 0;
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+    .modal-box input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .btn-secondary {
+      background: #334155;
+      color: #e2e8f0;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      display: flex;
+      background: #0f172a;
+      border-top: 1px solid #334155;
+      height: 64px;
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: #64748b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      gap: 3px;
+      transition: all 0.2s;
+    }
+    .nav-btn .icon {
+      font-size: 24px;
+      line-height: 1;
+    }
+    .nav-btn .label {
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .nav-btn.active {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.08);
+      border-top: 2px solid #38bdf8;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="header">
+    <div class="header-left">
+      <h2 id="headerTitle">Matematika AI</h2>
+      <span class="creator-credit">Döreden: Aşyr Akmuhammedow</span>
+    </div>
+    <div class="header-right">
+      <button class="google-btn" id="googleBtn" onclick="openGoogleModal()">
+        <span>G</span>
+        <span id="googleBtnText">Google</span>
+      </button>
+      <span class="badge" id="modeBadge">● OFFLINE</span>
+    </div>
+  </div>
+
+  <!-- BÖLÜM 1: 🤖 OFFLINE AI + GOOGLE REŽIMI -->
+  <div id="tab-ai" class="tab-content active">
+    <div class="messages" id="chat">
+      <div class="msg ai">Salam! Men internetsiz işleýän matematika kömekçi. Maňa islendik mysal, deňleme ýa-da formula soragyny ýazyp bilersiň:
+
+• Ýönekeý hasap: (45 * 12) + 80
+• Deňleme: 3x + 7 = 22
+• Kwadrat deňleme: x^2 - 5x + 6 = 0
+• Göterim: 300-niň 48%-i
+• Formulalar: radius, diametr, proporsiýa, modul
+
+Islän wagtyň ýokardaky <b>Google</b> düwmesine basyp, Google Gemini API açaryny birikdirip bilersiň!</div>
+    </div>
+
+    <div class="suggestions">
+      <button class="chip" onclick="quickAsk('2x + 8 = 20')">2x + 8 = 20</button>
+      <button class="chip" onclick="quickAsk('radius')">Radius formulasy</button>
+      <button class="chip" onclick="quickAsk('proporsiya')">Proporsiýa</button>
+      <button class="chip" onclick="quickAsk('300-nin 48%-i')">300-niň 48%-i</button>
+      <button class="chip" onclick="quickAsk('kok(225) + 5^3')">√225 + 5³</button>
+    </div>
+
+    <div class="input-area">
+      <input type="text" id="userInput" placeholder="Mysaly ýa-da soragy ýaz..." onkeypress="if(event.key==='Enter') send()" />
+      <button class="send" onclick="send()">Iber</button>
+    </div>
+  </div>
+
+  <!-- BÖLÜM 2: 🧮 KALKULÝATOR -->
+  <div id="tab-calc" class="tab-content">
+    <div class="calc-wrapper">
+      <div class="calc-display">
+        <div class="calc-history" id="calcHistory"></div>
+        <div class="calc-current" id="calcDisplay">0</div>
+      </div>
+      <div class="calc-grid">
+        <button class="calc-btn sci" onclick="calcAction('sqrt')">√</button>
+        <button class="calc-btn sci" onclick="calcAction('sq')">x²</button>
+        <button class="calc-btn sci" onclick="calcAppend('^')">xʸ</button>
+        <button class="calc-btn sci" onclick="calcAppend('%')">%</button>
+
+        <button class="calc-btn clear" onclick="calcClear()">C</button>
+        <button class="calc-btn op" onclick="calcBackspace()">⌫</button>
+        <button class="calc-btn op" onclick="calcAppend('(')">(</button>
+        <button class="calc-btn op" onclick="calcAppend(')')">)</button>
+
+        <button class="calc-btn" onclick="calcAppend('7')">7</button>
+        <button class="calc-btn" onclick="calcAppend('8')">8</button>
+        <button class="calc-btn" onclick="calcAppend('9')">9</button>
+        <button class="calc-btn op" onclick="calcAppend('/')">÷</button>
+
+        <button class="calc-btn" onclick="calcAppend('4')">4</button>
+        <button class="calc-btn" onclick="calcAppend('5')">5</button>
+        <button class="calc-btn" onclick="calcAppend('6')">6</button>
+        <button class="calc-btn op" onclick="calcAppend('*')">×</button>
+
+        <button class="calc-btn" onclick="calcAppend('1')">1</button>
+        <button class="calc-btn" onclick="calcAppend('2')">2</button>
+        <button class="calc-btn" onclick="calcAppend('3')">3</button>
+        <button class="calc-btn op" onclick="calcAppend('-')">−</button>
+
+        <button class="calc-btn" onclick="calcAppend('0')">0</button>
+        <button class="calc-btn" onclick="calcAppend('.')">.</button>
+        <button class="calc-btn eq" onclick="calcEqual()">=</button>
+        <button class="calc-btn op" onclick="calcAppend('+')">+</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BÖLÜM 3: ♾️ FORMULALAR -->
+  <div id="tab-formulas" class="tab-content">
+    <div class="formulas-wrapper">
+      <input type="text" class="search-box" id="formulaSearch" placeholder="Formula gözle (meselem: radius, 6-njy synp, proporsiýa)..." oninput="renderFormulas()" />
+      <div class="cat-tabs">
+        <button class="cat-btn active" onclick="setFormulaCat('all', this)">Ählisi</button>
+        <button class="cat-btn" onclick="setFormulaCat('6synp', this)">6-njy synp</button>
+        <button class="cat-btn" onclick="setFormulaCat('geometriya', this)">Geometriýa</button>
+        <button class="cat-btn" onclick="setFormulaCat('algebra', this)">Algebra</button>
+        <button class="cat-btn" onclick="setFormulaCat('fizika', this)">Fizika / Tizlik</button>
+      </div>
+      <div class="formula-list" id="formulaList"></div>
+    </div>
+  </div>
+
+  <!-- AŞAKKY 3 SANY BUTTON -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('ai', 'Matematika AI', this)">
+      <span class="icon">🤖</span>
+      <span class="label">AI Kömekçi</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('calc', 'Kalkulýator', this)">
+      <span class="icon">🧮</span>
+      <span class="label">Kalkulýator</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('formulas', 'Formulalar', this)">
+      <span class="icon">♾️</span>
+      <span class="label">Formulalar</span>
+    </button>
+  </div>
+</div>
+
+<!-- GOOGLE GEMINI API MODAL -->
+<div class="modal-backdrop" id="googleModal">
+  <div class="modal-box">
+    <h3>Google Gemini Birikdirmesi</h3>
+    <p>Google AI Studio-dan alnan Gemini API açaryny giriziň. Açarsyz ýa-da internetsiz ýagdaýda saýt awtomatiki <b>OFFLINE</b> režimde işlemegini dowam edýär.</p>
+    <input type="password" id="geminiKeyInput" placeholder="AIzaSy... (Gemini API Key)" />
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="clearGoogleKey()">Aýyr (Offline)</button>
+      <button class="btn-secondary" onclick="closeGoogleModal()">Ýap</button>
+      <button class="btn-primary" onclick="saveGoogleKey()">Ýatda sakla</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ================= NAVIGATION ================= */
+  function switchTab(tabId, title, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    btn.classList.add('active');
+    document.getElementById('headerTitle').textContent = title;
+  }
+
+  /* ================= GOOGLE GEMINI INTEGRATION ================= */
+  const STORAGE_KEY = "matematika_gemini_api_key";
+  let geminiApiKey = localStorage.getItem(STORAGE_KEY) || "";
+
+  function updateGoogleUI() {
+    const badge = document.getElementById("modeBadge");
+    const btnText = document.getElementById("googleBtnText");
+    if (geminiApiKey) {
+      badge.textContent = "● GOOGLE AI";
+      badge.classList.add("online");
+      btnText.textContent = "Google ✓";
+    } else {
+      badge.textContent = "● OFFLINE";
+      badge.classList.remove("online");
+      btnText.textContent = "Google";
+    }
+  }
+
+  function openGoogleModal() {
+    document.getElementById("geminiKeyInput").value = geminiApiKey;
+    document.getElementById("googleModal").classList.add("open");
+  }
+
+  function closeGoogleModal() {
+    document.getElementById("googleModal").classList.remove("open");
+  }
+
+  function saveGoogleKey() {
+    const val = document.getElementById("geminiKeyInput").value.trim();
+    geminiApiKey = val;
+    if (val) {
+      localStorage.setItem(STORAGE_KEY, val);
+    } else {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+    updateGoogleUI();
+    closeGoogleModal();
+    addMessage(
+      val
+        ? "🌐 Google Gemini birikdirildi! Indi çylşyrymly meselelere hem Google AI arkaly jogap berip bilýärin."
+        : "● Offline režime geçildi. Internetsiz hasaplaýjy işläp dur.",
+      "ai"
+    );
+  }
+
+  function clearGoogleKey() {
+    geminiApiKey = "";
+    localStorage.removeItem(STORAGE_KEY);
+    document.getElementById("geminiKeyInput").value = "";
+    updateGoogleUI();
+    closeGoogleModal();
+    addMessage("● Google açary aýryldy. Saýt doly Offline režimde işleýär.", "ai");
+  }
+
+  async function askGoogleGemini(promptText) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiApiKey)}`;
+    const body = {
+      contents: [
+        {
+          role: "user",
+          parts: [
+            {
+              text: `Sen matematika mugallymy we kömekçisi. Soraga düşnükli we gysga jogap ber (mümkin bolsa türkmen dilinde): ${promptText}`
+            }
+          ]
+        }
+      ]
+    };
+
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+
+    if (!response.ok) {
+      throw new Error("Google API jogap bermedi");
+    }
+
+    const data = await response.json();
+    const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!candidateText) {
+      throw new Error("Boş jogap");
+    }
+    return `🌐 Google Gemini:\n${candidateText.trim()}`;
+  }
+
+  updateGoogleUI();
+
+  /* ================= 1. OFFLINE AI + GOOGLE FALLBACK ================= */
+  const chat = document.getElementById("chat");
+  const input = document.getElementById("userInput");
+
+  function quickAsk(text) {
+    input.value = text;
+    send();
+  }
+
+  function addMessage(text, sender) {
+    const div = document.createElement("div");
+    div.className = "msg " + sender;
+    div.textContent = text;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  async function send() {
+    const raw = input.value.trim();
+    if (!raw) return;
+    addMessage(raw, "user");
+    input.value = "";
+
+    const offlineReply = mathAI(raw, true);
+    if (offlineReply !== null) {
+      setTimeout(() => addMessage(offlineReply, "ai"), 180);
+      return;
+    }
+
+    if (geminiApiKey && navigator.onLine) {
+      addMessage("⏳ Google Gemini jogap taýýarlaýar...", "ai");
+      const loadingBubble = chat.lastElementChild;
+      try {
+        const aiText = await askGoogleGemini(raw);
+        loadingBubble.textContent = aiText;
+      } catch (err) {
+        loadingBubble.textContent = mathAI(raw, false);
+      }
+      chat.scrollTop = chat.scrollHeight;
+    } else {
+      setTimeout(() => addMessage(mathAI(raw, false), "ai"), 180);
+    }
+  }
+
+  function mathAI(query, returnNullIfUnknown = false) {
+    let q = query.toLowerCase().replace(/\s+/g, "");
+
+    // 1. Göterim hasaplamak
+    const pctMatch = q.match(/(\d+(?:\.\d+)?).*?(\d+(?:\.\d+)?)%/);
+    if (pctMatch) {
+      const num = parseFloat(pctMatch[1]);
+      const pct = parseFloat(pctMatch[2]);
+      const res = (num * pct) / 100;
+      return `📊 Göterim hasaby:\n${num} sanynyň ${pct}%-i:\n(${num} × ${pct}) / 100 = ${res}`;
+    }
+
+    // 2. Kwadrat deňleme
+    if (q.includes("x^2") || q.includes("x²")) {
+      return solveQuadratic(q);
+    }
+
+    // 3. Çyzykly deňleme
+    if (q.includes("x") && q.includes("=")) {
+      return solveLinear(q);
+    }
+
+    // 4. Formula kömekçisi (Radius we 6-njy synp)
+    if (q.includes("radius")) {
+      return "⭕ Töweregiň radiusy (r) formulalary:\n• Diametr boýunça: r = d / 2\n• Töweregiň uzynlygy (C) boýunça: r = C / (2 · π)\n• Tegelegiň meýdany (S) boýunça: r = √(S / π)\n(π ≈ 3.14)";
+    }
+    if (q.includes("diametr")) {
+      return "⭕ Töweregiň diametri:\nd = 2 · r  ýa-da  d = C / π\n(r — radius, C — töweregiň uzynlygy).";
+    }
+    if (q.includes("proporsiya") || q.includes("proporsiýa")) {
+      return "⚖️ Proporsiýa formulasy:\na / b = c / d  ⇒  a · d = b · c\n(Çetki agzalarynyň köpeltmek hasyly orta agzalarynyň köpeltmek hasylyna deňdir).";
+    }
+    if (q.includes("pifagor")) {
+      return "📐 Pifagor teoremasy:\na² + b² = c²\n(c — gipotenuza, a we b — katetler).";
+    }
+
+    // 5. Arifmetika
+    try {
+      let expr = q
+        .replace(/kok\(/g, "Math.sqrt(")
+        .replace(/√\(/g, "Math.sqrt(")
+        .replace(/√(\d+(?:\.\d+)?)/g, "Math.sqrt($1)")
+        .replace(/\^/g, "**")
+        .replace(/×/g, "*")
+        .replace(/÷/g, "/")
+        .replace(/:/g, "/");
+
+      let checkExpr = expr.replace(/Math\.sqrt/g, "");
+      if (/^[0-9+\-*/().]+$/.test(checkExpr)) {
+        const result = Function('"use strict";return (' + expr + ')')();
+        if (typeof result === "number" && !isNaN(result) && isFinite(result)) {
+          return `✅ Jogap:\n${query} = ${Number(result.toFixed(6))}`;
+        }
+      }
+    } catch (e) {}
+
+    if (returnNullIfUnknown) return null;
+
+    return "🤔 Muny doly hasaplap bilmedim. Mysaly sanlar bilen ýazyň ýa-da 'Formulalar' bölüminden gözläň.";
+  }
+
+  function solveLinear(q) {
+    const parts = q.split("=");
+    if (parts.length !== 2) return "Deňlemäni dogry ýazyň (meselem: 2x + 6 = 14).";
+    const right = parseFloat(parts[1]);
+    const left = parts[0];
+
+    const match = left.match(/^([+-]?\d*\.?\d*)x([+-]\d+(?:\.\d+)?)?$/);
+    if (!match || isNaN(right)) {
+      return "Çyzykly deňlemäni 'ax + b = c' görnüşinde ýazyň (meselem: 3x - 6 = 15).";
+    }
+
+    let aStr = match[1];
+    let a = aStr === "" || aStr === "+" ? 1 : aStr === "-" ? -1 : parseFloat(aStr);
+    let b = match[2] ? parseFloat(match[2]) : 0;
+
+    if (a === 0) return "a nola deň bolup bilmez.";
+    const x = (right - b) / a;
+    return `🧮 Çyzykly deňleme çözgüdi:\n1) ${a}x = ${right} ${b >= 0 ? "- " + b : "+ " + Math.abs(b)}\n2) ${a}x = ${right - b}\n3) x = ${(right - b)} / ${a}\n✅ x = ${Number(x.toFixed(4))}`;
+  }
+
+  function solveQuadratic(q) {
+    const parts = q.split("=");
+    let left = parts[0].replace(/x²/g, "x^2");
+    let right = parts.length === 2 ? parseFloat(parts[1]) : 0;
+    if (isNaN(right)) right = 0;
+
+    const match = left.match(/^([+-]?\d*\.?\d*)x\^2(?:([+-]?\d*\.?\d*)x)?([+-]\d+(?:\.\d+)?)?$/);
+    if (!match) {
+      return "Kwadrat deňlemäni 'ax^2 + bx + c = 0' görnüşinde ýazyň (meselem: x^2 - 5x + 6 = 0).";
+    }
+
+    let a = match[1] === "" || match[1] === "+" ? 1 : match[1] === "-" ? -1 : parseFloat(match[1]);
+    let b = !match[2] ? 0 : (match[2] === "+" ? 1 : match[2] === "-" ? -1 : parseFloat(match[2]));
+    let c = (match[3] ? parseFloat(match[3]) : 0) - right;
+
+    if (a === 0) return "a nola deň bolup bilmez.";
+
+    const d = b * b - 4 * a * c;
+    let steps = `📘 Kwadrat deňleme (a=${a}, b=${b}, c=${c}):\n1) D = b² - 4ac = (${b})² - 4·${a}·${c} = ${d}\n`;
+
+    if (d > 0) {
+      const x1 = (-b + Math.sqrt(d)) / (2 * a);
+      const x2 = (-b - Math.sqrt(d)) / (2 * a);
+      steps += `2) D > 0 bolany üçin 2 kök bar:\n✅ x₁ = ${Number(x1.toFixed(4))}\n✅ x₂ = ${Number(x2.toFixed(4))}`;
+    } else if (d === 0) {
+      const x = -b / (2 * a);
+      steps += `2) D = 0 bolany üçin 1 kök bar:\n✅ x = ${Number(x.toFixed(4))}`;
+    } else {
+      steps += `❌ D < 0 bolany üçin hakyky kökleri ýok.`;
+    }
+    return steps;
+  }
+
+  /* ================= 2. CALCULATOR ================= */
+  let calcExpr = "";
+  const calcDisplay = document.getElementById("calcDisplay");
+  const calcHistory = document.getElementById("calcHistory");
+
+  function updateCalcScreen() {
+    calcDisplay.textContent = calcExpr || "0";
+  }
+
+  function calcAppend(val) {
+    if (calcExpr === "Ýalňyşlyk") calcExpr = "";
+    calcExpr += val;
+    updateCalcScreen();
+  }
+
+  function calcClear() {
+    calcExpr = "";
+    calcHistory.textContent = "";
+    updateCalcScreen();
+  }
+
+  function calcBackspace() {
+    if (calcExpr === "Ýalňyşlyk") {
+      calcExpr = "";
+    } else {
+      calcExpr = calcExpr.slice(0, -1);
+    }
+    updateCalcScreen();
+  }
+
+  function calcAction(type) {
+    try {
+      let currentVal = calcExpr ? Function('"use strict";return (' + calcExpr.replace(/\^/g, "**") + ')')() : 0;
+      if (type === "sqrt") {
+        calcHistory.textContent = `√(${currentVal})`;
+        calcExpr = String(Number(Math.sqrt(currentVal).toFixed(8)));
+      } else if (type === "sq") {
+        calcHistory.textContent = `(${currentVal})²`;
+        calcExpr = String(Number(Math.pow(currentVal, 2).toFixed(8)));
+      }
+      updateCalcScreen();
+    } catch (e) {
+      calcExpr = "Ýalňyşlyk";
+      updateCalcScreen();
+    }
+  }
+
+  function calcEqual() {
+    if (!calcExpr) return;
+    try {
+      let formatted = calcExpr
+        .replace(/\^/g, "**")
+        .replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
+      const res = Function('"use strict";return (' + formatted + ')')();
+      if (typeof res === "number" && !isNaN(res) && isFinite(res)) {
+        calcHistory.textContent = calcExpr + " =";
+        calcExpr = String(Number(res.toFixed(8)));
+      } else {
+        calcExpr = "Ýalňyşlyk";
+      }
+    } catch (e) {
+      calcExpr = "Ýalňyşlyk";
+    }
+    updateCalcScreen();
+  }
+
+  /* ================= 3. FORMULAS (RADIUS + 6-NJY SYNP + BEÝLEKILER) ================= */
+  const formulasData = [
+    // RADIUS WE 6-NJY SYNP FORMULALARY
+    { cat: "6synp", title: "Töweregiň radiusy (r) — Ähli formulalar", formula: "r = d / 2  |  r = C / (2·π)  |  r = √(S / π)", desc: "r — radius, d — diametr, C — töweregiň uzynlygy, S — tegelegiň meýdany, π ≈ 3.14" },
+    { cat: "6synp", title: "Töweregiň diametri we uzynlygy (6-njy synp)", formula: "d = 2 · r  |  C = 2 · π · r  |  C = π · d", desc: "Töweregiň uzynlygyny we diametrini tapmak (π ≈ 3.14 ýa-da 22/7)" },
+    { cat: "6synp", title: "Tegelegiň meýdany (6-njy synp)", formula: "S = π · r²  |  S = (π · d²) / 4", desc: "r — radius, d — diametr" },
+    { cat: "6synp", title: "Iň uly umumy bölüji (IUB) we Iň kiçi umumy bölüniji (IKB)", formula: "a · b = IUB(a, b) · IKB(a, b)", desc: "Iki natural sanyň köpeltmek hasyly olaryň IUB-sy bilen IKB-synyň köpeltmek hasylyna deňdir" },
+    { cat: "6synp", title: "Bölünijilik alamatlary (2, 3, 5, 9, 10)", formula: "2: jübüt | 5: 0 ýa 5 | 10: 0 | 3 we 9: sifrleriň jemi", desc: "Sifrleriniň jemi 3-e (ýa-da 9-a) bölünýän san 3-e (ýa-da 9-a) galyndysyz bölünýär" },
+    { cat: "6synp", title: "Adaty droblary goşmak we aýyrmak", formula: "a/c + b/c = (a + b)/c  |  a/b + c/d = (ad + bc)/(bd)", desc: "Maýdalawjylary deňeşdirip, sanawjylary goşmaly ýa-da aýyrmaly" },
+    { cat: "6synp", title: "Adaty droblary köpeltmek we bölmek", formula: "(a/b) · (c/d) = (a·c)/(b·d)  |  (a/b) : (c/d) = (a/b) · (d/c)", desc: "Droby droba bölmek üçin birinji droby ikinjiniň tersine köpeltmeli" },
+    { cat: "6synp", title: "Sanyň bölegini we bölegi boýunça sany tapmak", formula: "Bölek = San · (m/n)  |  San = Bölek : (m/n)", desc: "Sanyň drobuny tapmak üçin sany şol droba köpeltmeli; tersine bolsa bölmeli" },
+    { cat: "6synp", title: "Gatnaşyk we Proporsiýa", formula: "a : b = c : d  ⇒  a · d = b · c", desc: "Proporsiýanyň esasy häsiýeti: çetki agzalaryň köpeltmek hasyly orta agzalaryňka deňdir" },
+    { cat: "6synp", title: "Göni we ters proporsional baglanyşyk", formula: "Göni: y = k · x  |  Ters: y = k / x", desc: "Göni proporsionallykda ululyklar bile artýar; ters proporsionallykda biri artsa, beýlekisi kemelýär" },
+    { cat: "6synp", title: "Göterimler (6-njy synp)", formula: "p% = p / 100  |  Bölek = (A · p) / 100  |  Gatnaşyk = (B / A) · 100%", desc: "1% — sanyň ýüzden bir bölegi (0.01)" },
+    { cat: "6synp", title: "Masştab formulasy", formula: "Masştab = Kartadaky uzynlyk / Hakyky uzynlyk", desc: "Kartadaky ölçegiň ýerdäki hakyky ölçegine bolan gatnaşygy" },
+    { cat: "6synp", title: "Sanyň moduly (Mutlak bahasy)", formula: "|a| = a (eger a ≥ 0)  |  |a| = -a (eger a < 0)", desc: "Koordinata göni çyzygynda başlangyç nokatdan (0) berlen nokada çenli aralyk (hemişe ≥ 0)" },
+    { cat: "6synp", title: "Položitel we otrisatel sanlary goşmak we aýyrmak", formula: "a - b = a + (-b)  |  a - (-b) = a + b", desc: "Iki otrisatel sanyň jemi otrisatel; dürli alamatly sanlarda uly moduldan kiçisini aýryp, uly modulyň alamatyny goýmaly" },
+    { cat: "6synp", title: "Položitel we otrisatel sanlary köpeltmek we bölmek", formula: "(+)·(+) = (+) | (-)·(-) = (+) | (+)·(-) = (-) | (-)·(+) = (-)", desc: "Meňzeş alamatly iki sanyň köpeltmek hasyly (paýy) položitel, dürli alamatlylaryňky otrisatel" },
+    { cat: "6synp", title: "Ýaýlary açmak we meňzeş agzalary getirmek", formula: "a + (b - c) = a + b - c  |  a - (b - c) = a - b + c", desc: "Ýaýyň öňünde '-' bolsa, ýaýyň içindäki ähli alamatlar tersine üýtgeýär; a·(b + c) = ab + ac" },
+    { cat: "6synp", title: "Çyzykly deňlemeleri çözmek (6-njy synp)", formula: "a · x = b  ⇒  x = b / a  (a ≠ 0)", desc: "Agzany deňligiň bir tarapyndan beýleki tarapyna geçireniňde alamatyny tersine üýtgetmeli" },
+    { cat: "6synp", title: "Koordinata tekizligi we nokadyň koordinatalary", formula: "M(x ; y)  —  x: absissa, y: ordinata", desc: "I çärýek (+;+), II çärýek (-;+), III çärýek (-;-), IV çärýek (+;-)" },
+    { cat: "6synp", title: "Gönüburçly parallelepipediň göwrümi we meýdany", formula: "V = a · b · c  |  S = 2 · (ab + bc + ac)", desc: "a — uzynlygy, b — ini, c — beýikligi" },
+    { cat: "6synp", title: "Kubyň göwrümi we doly üstüniň meýdany", formula: "V = a³  |  S = 6 · a²  |  L = 12 · a", desc: "a — kubyň gapyrgasy, L — ähli gapyrgalarynyň uzynlygynyň jemi" },
+
+    // GEOMETRIÝA
+    { cat: "geometriya", title: "Töweregiň radiusy we diametri", formula: "r = d / 2  |  d = 2 · r", desc: "r — radius, d — diametr" },
+    { cat: "geometriya", title: "Töweregiň uzynlygy", formula: "C = 2 · π · r  (ýa-da C = π · d)", desc: "π ≈ 3.14, r — radius, d — diametr" },
+    { cat: "geometriya", title: "Tegelegiň meýdany", formula: "S = π · r²", desc: "S — meýdan, r — radius" },
+    { cat: "geometriya", title: "Kwadratyň perimetri we meýdany", formula: "P = 4 * a  |  S = a²", desc: "a — kwadratyň tarapy" },
+    { cat: "geometriya", title: "Gönüburçlugyň perimetri we meýdany", formula: "P = 2 * (a + b)  |  S = a * b", desc: "a — uzynlygy, b — ini" },
+    { cat: "geometriya", title: "Üçburçlugyň meýdany", formula: "S = (a * h) / 2", desc: "a — esasy, h — beýikligi" },
+    { cat: "geometriya", title: "Pifagor teoremasy", formula: "c² = a² + b²", desc: "Gönüburçly üçburçlukda c — gipotenuza, a we b — katetler" },
+    { cat: "geometriya", title: "Silindriň göwrümi", formula: "V = π * r² * h", desc: "r — esasynyň radiusy, h — beýikligi" },
+    { cat: "geometriya", title: "Şaryň (topuň) göwrümi", formula: "V = (4/3) * π * r³", desc: "r — şaryň radiusy" },
+
+    // ALGEBRA
+    { cat: "algebra", title: "Gysga köpeltmek: Kwadratlaryň tapawudy", formula: "a² - b² = (a - b) * (a + b)", desc: "Iki aňlatmanyň kwadratlarynyň tapawudy" },
+    { cat: "algebra", title: "Gysga köpeltmek: Jemiň kwadraty", formula: "(a + b)² = a² + 2ab + b²", desc: "Iki sanyň jeminiň kwadraty" },
+    { cat: "algebra", title: "Gysga köpeltmek: Tapawudyň kwadraty", formula: "(a - b)² = a² - 2ab + b²", desc: "Iki sanyň tapawudynyň kwadraty" },
+    { cat: "algebra", title: "Kwadrat deňleme we Diskriminant", formula: "ax² + bx + c = 0  |  D = b² - 4ac", desc: "Kökleri: x₁,₂ = (-b ± √D) / (2a)" },
+    { cat: "algebra", title: "Wiýet teoremasy", formula: "x₁ + x₂ = -b/a  |  x₁ * x₂ = c/a", desc: "Kwadrat deňlemäniň kökleriniň jemi we köpeltmek hasyly" },
+    { cat: "algebra", title: "Arifmetiki progressiýa", formula: "aₙ = a₁ + (n - 1) * d", desc: "Sₙ = ((a₁ + aₙ) / 2) * n" },
+    { cat: "algebra", title: "Geometriki progressiýa", formula: "bₙ = b₁ * qⁿ⁻¹", desc: "q — progressiýanyň maýdaly" },
+    { cat: "algebra", title: "Göterim formulasy", formula: "P = (A * p) / 100", desc: "A sanynyň p göterimini tapmak" },
+    { cat: "algebra", title: "Orta arifmetiki bahasy", formula: "X = (x₁ + x₂ + ... + xₙ) / n", desc: "Sanlaryň jemini olaryň sanyna bölmeli" },
+
+    // FIZIKA
+    { cat: "fizika", title: "Ýol, Tizlik we Wagt", formula: "S = v * t  |  v = S / t  |  t = S / v", desc: "S — geçilen ýol, v — tizlik, t — wagt" },
+    { cat: "fizika", title: "Dykyzlyk, Massa we Göwrüm", formula: "ρ = m / V  |  m = ρ * V", desc: "ρ — dykyzlyk, m — massa, V — göwrüm" },
+    { cat: "fizika", title: "Güýç (Nýutonyň 2-nji kanuny)", formula: "F = m * a", desc: "F — güýç (N), m — massa (kg), a — tizlenme (m/s²)" },
+    { cat: "fizika", title: "Basyş formulasy", formula: "P = F / S", desc: "F — güýç, S — meýdan" },
+    { cat: "fizika", title: "Om kanuny (Elektrik)", formula: "I = U / R", desc: "I — tok güýji, U — naprýaženiýe, R — garşylyk" }
+  ];
+
+  let currentFormulaCat = "all";
+
+  function setFormulaCat(cat, btn) {
+    currentFormulaCat = cat;
+    document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderFormulas();
+  }
+
+  function renderFormulas() {
+    const query = document.getElementById("formulaSearch").value.toLowerCase();
+    const list = document.getElementById("formulaList");
+    list.innerHTML = "";
+
+    const filtered = formulasData.filter(item => {
+      const matchCat = currentFormulaCat === "all" || item.cat === currentFormulaCat;
+      const matchText = item.title.toLowerCase().includes(query) ||
+                        item.formula.toLowerCase().includes(query) ||
+                        item.desc.toLowerCase().includes(query);
+      return matchCat && matchText;
+    });
+
+    if (filtered.length === 0) {
+      list.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px;">Hiç hili formula tapylmady.</div>';
+      return;
+    }
+
+    filtered.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "formula-card";
+      card.innerHTML = `
+        <div class="formula-title">${item.title}</div>
+        <div class="formula-math">${item.formula}</div>
+        <div class="formula-desc">${item.desc}</div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  renderFormulas();
+</script>
+
+</body>
+</html>
